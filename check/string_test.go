@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/nickwells/check.mod/v2/check"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 func TestString(t *testing.T) {
@@ -306,9 +306,9 @@ func TestValLenBetweenPanic(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		panicked, panicVal := testhelper.PanicSafe(func() {
+		pi := testhelper.PanicSafe(func() {
 			check.StringLength[string](check.ValBetween(tc.lower, tc.upper))
 		})
-		testhelper.CheckExpPanic(t, panicked, panicVal, tc)
+		testhelper.CheckExpPanic(t, pi, tc)
 	}
 }

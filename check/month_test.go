@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/nickwells/check.mod/v2/check"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 func TestMonthIsValid(t *testing.T) {
@@ -105,7 +105,7 @@ func TestMonthIsOneOfPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("MonthIsOneOf - panic, bad month"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"impossible check passed to MonthIsOneOf:" +
 					" the month (99) is invalid," +
 					" it must be in the range [1 - 12]"),
@@ -114,7 +114,7 @@ func TestMonthIsOneOfPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("MonthIsOneOf - panic, bad other month"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"impossible check passed to MonthIsOneOf:" +
 					" the month (99) is invalid," +
 					" it must be in the range [1 - 12]"),
@@ -123,7 +123,7 @@ func TestMonthIsOneOfPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("MonthIsOneOf - panic, duplicate month"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"bad check passed to MonthIsOneOf:" +
 					" Duplicate months: January appears 2 times"),
 			dow:    time.January,
@@ -131,7 +131,7 @@ func TestMonthIsOneOfPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("MonthIsOneOf - panic, 2 dup. months"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"bad check passed to MonthIsOneOf:" +
 					" Duplicate months:" +
 					" January appears 2 times," +
@@ -149,10 +149,10 @@ func TestMonthIsOneOfPanic(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.Name, func(t *testing.T) {
-			panicked, panicVal := testhelper.PanicSafe(func() {
+			pi := testhelper.PanicSafe(func() {
 				check.MonthIsOneOf(tc.dow, tc.others...)
 			})
-			testhelper.CheckExpPanicError(t, panicked, panicVal, tc)
+			testhelper.CheckExpPanic(t, pi, tc)
 		})
 	}
 }

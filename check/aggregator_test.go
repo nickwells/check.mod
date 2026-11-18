@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/nickwells/check.mod/v2/check"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 func TestSliceAggregateCounter(t *testing.T) {
@@ -103,9 +103,8 @@ func TestNewCounterPanic(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		panicked, panicVal := testhelper.PanicSafe(func() {
-			check.NewCounter(tc.vtf, tc.ctf)
-		})
-		testhelper.CheckExpPanic(t, panicked, panicVal, tc)
+		pi := testhelper.PanicSafe(func() { check.NewCounter(tc.vtf, tc.ctf) })
+
+		testhelper.CheckExpPanic(t, pi, tc)
 	}
 }

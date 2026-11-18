@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/nickwells/check.mod/v2/check"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 func TestWeekdayIsValid(t *testing.T) {
@@ -105,7 +105,7 @@ func TestWeekdayIsOneOfPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("WeekdayIsOneOf - panic, bad day"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"impossible check passed to WeekdayIsOneOf:" +
 					" the weekday (99) is invalid," +
 					" it must be in the range [0 - 6]"),
@@ -114,7 +114,7 @@ func TestWeekdayIsOneOfPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("WeekdayIsOneOf - panic, bad other day"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"impossible check passed to WeekdayIsOneOf:" +
 					" the weekday (99) is invalid," +
 					" it must be in the range [0 - 6]"),
@@ -123,7 +123,7 @@ func TestWeekdayIsOneOfPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("WeekdayIsOneOf - panic, duplicate day"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"bad check passed to WeekdayIsOneOf:" +
 					" Duplicate days-of-week: Monday appears 2 times"),
 			dow:    time.Monday,
@@ -131,7 +131,7 @@ func TestWeekdayIsOneOfPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("WeekdayIsOneOf - panic, 2 dup. days"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"bad check passed to WeekdayIsOneOf:" +
 					" Duplicate days-of-week:" +
 					" Monday appears 2 times," +
@@ -149,10 +149,10 @@ func TestWeekdayIsOneOfPanic(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.Name, func(t *testing.T) {
-			panicked, panicVal := testhelper.PanicSafe(func() {
+			pi := testhelper.PanicSafe(func() {
 				check.WeekdayIsOneOf(tc.dow, tc.others...)
 			})
-			testhelper.CheckExpPanicError(t, panicked, panicVal, tc)
+			testhelper.CheckExpPanic(t, pi, tc)
 		})
 	}
 }

@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/nickwells/check.mod/v2/check"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 func TestTime(t *testing.T) {
@@ -282,7 +282,7 @@ func TestTimeBetweenPanic(t *testing.T) {
 			ID:    testhelper.MkID("Bad: Between: bad: start after end"),
 			start: timePlus60s,
 			end:   timeMinus60s,
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"impossible checks passed to TimeBetween: ",
 				"the start time",
 				"must be before the end time"),
@@ -291,7 +291,7 @@ func TestTimeBetweenPanic(t *testing.T) {
 			ID:    testhelper.MkID("Bad: Between: bad: start == end"),
 			start: testTime,
 			end:   testTime,
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"impossible checks passed to TimeBetween: ",
 				"the start time",
 				"must be before the end time"),
@@ -299,10 +299,10 @@ func TestTimeBetweenPanic(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		panicked, panicVal := testhelper.PanicSafe(func() {
+		pi := testhelper.PanicSafe(func() {
 			check.TimeBetween(tc.start, tc.end)
 		})
-		testhelper.CheckExpPanicError(t, panicked, panicVal, tc)
+		testhelper.CheckExpPanic(t, pi, tc)
 	}
 }
 
@@ -323,7 +323,7 @@ func TestTimeIsOnDOWPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("bad dow - too small"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"impossible check passed to TimeIsOnDOW:" +
 					" the weekday (-1) is invalid," +
 					" it must be in the range [0 - 6]"),
@@ -331,7 +331,7 @@ func TestTimeIsOnDOWPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("bad dow - too big"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"impossible check passed to TimeIsOnDOW:" +
 					" the weekday (7) is invalid," +
 					" it must be in the range [0 - 6]"),
@@ -339,7 +339,7 @@ func TestTimeIsOnDOWPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("bad otherDOW - first"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"impossible check passed to TimeIsOnDOW:" +
 					" the weekday (7) is invalid," +
 					" it must be in the range [0 - 6]"),
@@ -348,7 +348,7 @@ func TestTimeIsOnDOWPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("bad otherDOW - last"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"impossible check passed to TimeIsOnDOW:" +
 					" the weekday (99) is invalid," +
 					" it must be in the range [0 - 6]"),
@@ -357,7 +357,7 @@ func TestTimeIsOnDOWPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("duplicate days"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"bad check passed to TimeIsOnDOW:" +
 					" Duplicate days-of-week:" +
 					" Sunday appears 2 times"),
@@ -366,7 +366,7 @@ func TestTimeIsOnDOWPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("multiple duplicate days"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"bad check passed to TimeIsOnDOW:" +
 					" Duplicate days-of-week:" +
 					" Sunday appears 2 times," +
@@ -381,10 +381,10 @@ func TestTimeIsOnDOWPanic(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		panicked, panicVal := testhelper.PanicSafe(func() {
+		pi := testhelper.PanicSafe(func() {
 			check.TimeIsOnDOW(tc.dow, tc.otherDOW...)
 		})
-		testhelper.CheckExpPanicError(t, panicked, panicVal, tc)
+		testhelper.CheckExpPanic(t, pi, tc)
 	}
 }
 
@@ -437,7 +437,7 @@ func TestTimeIsNthWeekdayOfMonthPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("bad n/dow (0/Saturday) - bad n"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"impossible check passed to TimeIsNthWeekdayOfMonth:" +
 					" n (== 0) must be between 1 & 5 or -5 & -1"),
 			n:   0,
@@ -445,7 +445,7 @@ func TestTimeIsNthWeekdayOfMonthPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("bad n/dow (6/Saturday) - bad n"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"impossible check passed to TimeIsNthWeekdayOfMonth:" +
 					" n (== 6) must be between 1 & 5 or -5 & -1"),
 			n:   6,
@@ -453,7 +453,7 @@ func TestTimeIsNthWeekdayOfMonthPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("bad n/dow (-6/Saturday) - bad n"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"impossible check passed to TimeIsNthWeekdayOfMonth:" +
 					" n (== -6) must be between 1 & 5 or -5 & -1"),
 			n:   -6,
@@ -461,7 +461,7 @@ func TestTimeIsNthWeekdayOfMonthPanic(t *testing.T) {
 		},
 		{
 			ID: testhelper.MkID("bad n/dow (1/-1) - bad dow"),
-			ExpPanic: testhelper.MkExpPanic(
+			ExpPanic: testhelper.MkExpPanicError(
 				"impossible check passed to TimeIsNthWeekdayOfMonth:" +
 					" the weekday (-1) is invalid," +
 					" it must be in the range [0 - 6]"),
@@ -471,9 +471,9 @@ func TestTimeIsNthWeekdayOfMonthPanic(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		panicked, panicVal := testhelper.PanicSafe(func() {
+		pi := testhelper.PanicSafe(func() {
 			check.TimeIsNthWeekdayOfMonth(tc.n, tc.dow)
 		})
-		testhelper.CheckExpPanicError(t, panicked, panicVal, tc)
+		testhelper.CheckExpPanic(t, pi, tc)
 	}
 }

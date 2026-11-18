@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/nickwells/check.mod/v2/check"
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
 
 func TestDuration(t *testing.T) {
@@ -175,23 +175,6 @@ func TestDuration(t *testing.T) {
 	}
 }
 
-func panicSafeTestDurationBetween(t *testing.T, ld, ud time.Duration) (
-	panicked bool, panicVal any,
-) {
-	t.Helper()
-
-	defer func() {
-		if r := recover(); r != nil {
-			panicked = true
-			panicVal = r
-		}
-	}()
-
-	check.ValBetween(ld, ud)
-
-	return panicked, panicVal
-}
-
 func TestDurationBetweenPanic(t *testing.T) {
 	testCases := []struct {
 		testhelper.ID
@@ -216,8 +199,9 @@ func TestDurationBetweenPanic(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		panicked, panicVal := panicSafeTestDurationBetween(
-			t, tc.lower, tc.upper)
-		testhelper.CheckExpPanic(t, panicked, panicVal, tc)
+		pi := testhelper.PanicSafe(func() {
+			check.ValBetween(tc.lower, tc.upper)
+		})
+		testhelper.CheckExpPanic(t, pi, tc)
 	}
 }
